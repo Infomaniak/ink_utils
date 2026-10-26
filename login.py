@@ -1,4 +1,5 @@
 import getpass
+import shlex
 import time
 
 import config as config
@@ -39,16 +40,22 @@ def login(skip_view_pager, from_web_view, already_in_email, manual_login):
         input_combination("shell input keyevent 61 61 61")
 
     # enter_email
-    input_combination(f"shell input text {login}")
+    input_combination(f"shell input text {escape_input_text(login)}")
 
     # focus_pwd
     input_combination("shell input keyevent 61")
 
     # enter_pwd
-    input_combination(f"shell input text {pwd}")
+    input_combination(f"shell input text {escape_input_text(pwd)}")
 
     # action_login
     input_combination("shell input keyevent 61 61 66")
+
+
+def escape_input_text(text):
+    # Quoted twice: once for the local shell, once for the device shell run by `adb shell`.
+    # `input text` doesn't accept raw spaces, it expects them as %s.
+    return shlex.quote(shlex.quote(text.replace(" ", "%s")))
 
 
 def input_combination(adb_arguments, custom_sleep_duration=sleep_duration):
