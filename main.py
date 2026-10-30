@@ -649,12 +649,14 @@ def define_commands(parser):
                                   help="manually specify the module path relatively to the root of the project 'Core/Auth'")
     loco_read_parser.set_defaults(func=read_loco)
 
-    loco_move_parser = subparsers.add_parser("locomove", help="copy a loco key to another project (with a new name), then optionally delete the original")
-    loco_move_parser.add_argument("old_key", help="string id to move")
-    loco_move_parser.add_argument("old_project", help="source project keyword (e.g. 'mail', or 'core' for the core loco project)")
-    loco_move_parser.add_argument("new_key", help="string id to use in the destination project")
-    loco_move_parser.add_argument("new_project", nargs="?", default="core",
+    loco_move_parser = subparsers.add_parser("locomove", help="copy loco keys to another project (optionally renaming them), then optionally delete the originals")
+    loco_move_parser.add_argument("old_project", help="source project keyword (e.g. 'mail')")
+    loco_move_parser.add_argument("moves", nargs="+", metavar="old_key[:new_key]",
+                                  help="string ids to move, optionally renamed in the destination (e.g. 'cancelTitle:buttonCancel')")
+    loco_move_parser.add_argument("--to", dest="new_project", default="core",
                                   help="destination project keyword (e.g. 'drive'). Defaults to 'core'")
+    loco_move_parser.add_argument("-a", "--auto", action="store_true", default=False,
+                                  help="also open a Core PR adding the strings and a project PR using them from Core instead")
     loco_move_parser.set_defaults(func=move_command.run)
 
     # Create new module
