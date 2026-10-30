@@ -102,6 +102,19 @@ def update_loco(args):
         exit(1)
 
 
+def read_loco(args):
+    res = config.get_project_module_parent() / (args.module or "app") / "src/main/res"
+    for i, key in enumerate(args.ids):
+        if i > 0:
+            print()
+        print(f"* {key}:")
+        pattern = re.compile(rf'name="{re.escape(key)}"[^>]*>(.*?)</string>')
+        for file in sorted(res.glob("values*/strings.xml")):
+            match = pattern.search(file.read_text())
+            if match:
+                print(f"{file.parent.name.removeprefix('values').lstrip('-') or 'en'}: {match.group(1)}")
+
+
 def update_loco_core(args):
     project_keys = args.projects if args.projects else [config.project_key]
     failed_projects = []
@@ -628,6 +641,12 @@ def define_commands(parser):
     bump_core_parser.add_argument("commit_message", nargs="?", help="specify the commit message to use")
     add_project_arg(bump_core_parser)
     bump_core_parser.set_defaults(func=bump_core)
+
+    loco_read_parser = subparsers.add_parser("locoread", help="print the translations of string ids in all languages")
+    loco_read_parser.add_argument("ids", nargs="+", help="string ids to read")
+    loco_read_parser.add_argument("-m", "--module", dest="module",
+                                  help="manually specify the module path relatively to the root of the project 'Core/Auth'")
+    loco_read_parser.set_defaults(func=read_loco)
 
     # Create new module
     new_module_parser = subparsers.add_parser("newmodule", help="create new module")
