@@ -24,6 +24,7 @@ from adb import adb, select_device, close_app, open_app, select_device_or_all, w
 from adb_prop import show_layout_bounds, show_layout_bars
 from common_utils import select_in_list, accept_substitution, ink_folder, cancel_ink_command
 from translate import translate_command
+from translate.move import move_command
 from translate.languages import allowed_quantities, get_languages_for_project
 from updater import check_for_updates, rm_cache as update_rm_cache, update_git_project, update_cmd
 
@@ -647,6 +648,14 @@ def define_commands(parser):
     loco_read_parser.add_argument("-m", "--module", dest="module",
                                   help="manually specify the module path relatively to the root of the project 'Core/Auth'")
     loco_read_parser.set_defaults(func=read_loco)
+
+    loco_move_parser = subparsers.add_parser("locomove", help="copy a loco key to another project (with a new name), then optionally delete the original")
+    loco_move_parser.add_argument("old_key", help="string id to move")
+    loco_move_parser.add_argument("old_project", help="source project keyword (e.g. 'mail', or 'core' for the core loco project)")
+    loco_move_parser.add_argument("new_key", help="string id to use in the destination project")
+    loco_move_parser.add_argument("new_project", nargs="?", default="core",
+                                  help="destination project keyword (e.g. 'drive'). Defaults to 'core'")
+    loco_move_parser.set_defaults(func=move_command.run)
 
     # Create new module
     new_module_parser = subparsers.add_parser("newmodule", help="create new module")

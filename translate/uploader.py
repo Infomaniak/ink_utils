@@ -49,6 +49,12 @@ def is_key_already_present(key: str, loco_api_key) -> bool:
     return False
 
 
+def exit_if_missing_write_permission(response) -> None:
+    if response.status_code == 403:
+        print("Your loco api key doesn't have write permissions")
+        raise SystemExit(1)
+
+
 def upload_key(key: str, translations_per_language: Dict[str, str], tags: List[str], loco_api_key: str) -> None:
     """Upload exactly one key with one value per language.
 
@@ -73,14 +79,11 @@ def upload_key(key: str, translations_per_language: Dict[str, str], tags: List[s
         )
 
         if not response.ok:
-            if response.status_code == 403:
-                print("Your loco api key doesn't have write permissions")
-                raise SystemExit(1)
-            else:
-                raise RuntimeError(
-                    f"Failed to upload key '{key}' for locale '{lang}': "
-                    f"{response.status_code} {response.reason}"
-                )
+            exit_if_missing_write_permission(response)
+            raise RuntimeError(
+                f"Failed to upload key '{key}' for locale '{lang}': "
+                f"{response.status_code} {response.reason}"
+            )
 
 
 def upload_translations(base_key: str, translations: Translations, tags: List[str], loco_api_key: str) -> None:
@@ -155,9 +158,7 @@ def _upload_plural_key(base_key: str, tags: list[str], translations: Translation
         )
 
         if not response.ok:
-            if response.status_code == 403:
-                print("Your loco api key doesn't have write permissions")
-                raise SystemExit(1)
+            exit_if_missing_write_permission(response)
             raise RuntimeError(
                 f"Failed to import plural key '{base_key}' for locale '{lang}': "
                 f"{response.status_code} {response.text}"
