@@ -73,7 +73,8 @@ global:
 
 To use `ink translate`, you need to provide a maximum of source translations like
 `ink translate --context "Connexion button for the login page" --en "Login" --fr "Se connecter"` so there's a maximum of context
-to get the best result. Use `-p mail` to target another project than the currently selected one.
+to get the best result. Use `-p mail` to target another project than the currently selected one. Use `--dry-run` to only print
+the translations without uploading them, or `-y` to upload them without confirmation.
 
 Another way of providing source translation, is to pipe data into the command like with `cat | ink translation`. You can then
 paste multiline input following this structure:

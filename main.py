@@ -722,6 +722,15 @@ def add_translate_subparser(subparsers):
         "-p", "--project", dest="project", default=config.project_key,
         help="project keyword name to translate for instead of the current project (e.g. 'mail')"
     )
+    upload_mode_group = translate_parser.add_mutually_exclusive_group()
+    upload_mode_group.add_argument(
+        "--dry-run", dest="upload_mode", action="store_const", const=translate_command.UploadMode.DRY_RUN,
+        help="print the summary of the translations and exit without uploading"
+    )
+    upload_mode_group.add_argument(
+        "-y", "--yes", dest="upload_mode", action="store_const", const=translate_command.UploadMode.SKIP_CONFIRMATION,
+        help="upload without asking for confirmation"
+    )
 
     # Registers the seed flags of every project because the targeted project is only known once arguments are parsed.
     for language in get_languages_for_all_projects():
@@ -739,7 +748,7 @@ def add_translate_subparser(subparsers):
             ),
         )
 
-    translate_parser.set_defaults(func=translate_command.run, seeds=None)
+    translate_parser.set_defaults(func=translate_command.run, seeds=None, upload_mode=translate_command.UploadMode.CONFIRM)
 
 
 if __name__ == '__main__':

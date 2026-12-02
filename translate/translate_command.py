@@ -1,5 +1,6 @@
 """Top-level orchestration for the `ink translate` command."""
 import sys
+from enum import Enum, auto
 from typing import Dict, List, Union
 
 import config
@@ -36,7 +37,7 @@ def _merge_translations(seeds: Translations, generated: Translations) -> Transla
     return Translations(entries=merged)
 
 
-def prompt_for_confirmation(string_key: str, full: Translations, string_tags: List[str]) -> bool:
+def print_summary(string_key: str, full: Translations, string_tags: List[str]) -> None:
     print()
     for lang, entry in full.entries.items():
         print(f"{lang}: {format_locale_entry(entry)}")
@@ -44,7 +45,6 @@ def prompt_for_confirmation(string_key: str, full: Translations, string_tags: Li
     print(f"id: {string_key}")
     print(f"tags: {string_tags}")
     print()
-    return (input("Are the following translations correct? [Y/n]: ").lower() or "y") == "y"
 
 
 def format_locale_entry(entry: LocaleEntry) -> str:
@@ -179,10 +179,21 @@ def run(args) -> None:
         )
         raise SystemExit(1)
 
-    is_valid = prompt_for_confirmation(string_key, full, string_tags)
-    if not is_valid:
-        cancel_ink_command()
+    print_summary(string_key, full, string_tags)
+    if args.upload_mode == UploadMode.DRY_RUN:
+        return
+
+    if args.upload_mode == UploadMode.CONFIRM:
+        is_valid = (input("Are the following translations correct? [Y/n]: ").lower() or "y") == "y"
+        if not is_valid:
+            cancel_ink_command()
 
     upload_translations(string_key, full, string_tags, loco_api_key)
 
     print(f"\nTranslations uploaded successfully")
+
+
+class UploadMode(Enum):
+    CONFIRM = auto()
+    SKIP_CONFIRMATION = auto()
+    DRY_RUN = auto()
