@@ -1,5 +1,6 @@
 """Top-level orchestration for the `ink translate` command."""
 import sys
+from contextlib import suppress
 from enum import Enum, auto
 from typing import Dict, List, Union
 
@@ -65,7 +66,11 @@ def run(args) -> None:
     # Automatically read piped stdin as the translation from the API if they match the pattern
     if not sys.stdin.isatty():
         stdin_text = sys.stdin.read().strip()
-        sys.stdin = open("/dev/tty")
+        # Reattaches stdin to the terminal so the prompts can still read answers after the piped input. Keeps the
+        # exhausted stdin even when no terminal exists, in case an agent runs the command with every answer passed as
+        # arguments.
+        with suppress(OSError):
+            sys.stdin = open("/dev/tty")
 
         if stdin_text:
             parsed = parse_response(stdin_text, languages)
