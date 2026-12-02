@@ -55,12 +55,12 @@ def format_locale_entry(entry: LocaleEntry) -> str:
 
 
 def run(args) -> None:
-    languages = get_languages_for_project()
+    languages = get_languages_for_project(args.project)
     seeds: Dict[str, SeedValue] = getattr(args, "seeds", None) or {}
     if args.core:
         loco_api_key = config.get_global("loco", "core_key")
     else:
-        loco_api_key = config.get_project("loco", "loco_key")
+        loco_api_key = config.manually_get_project(args.project, "loco", "loco_key")
 
     # Automatically read piped stdin as the translation from the API if they match the pattern
     if not sys.stdin.isatty():

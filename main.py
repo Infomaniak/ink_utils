@@ -23,7 +23,7 @@ from adb import adb, select_device, close_app, open_app, select_device_or_all, w
 from adb_prop import show_layout_bounds, show_layout_bars
 from common_utils import select_in_list, accept_substitution, ink_folder, cancel_ink_command
 from translate import translate_command
-from translate.languages import allowed_quantities, get_languages_for_project
+from translate.languages import allowed_quantities, get_languages_for_all_projects
 from updater import check_for_updates, rm_cache as update_rm_cache, update_git_project, update_cmd
 
 
@@ -718,9 +718,13 @@ def add_translate_subparser(subparsers):
         "-C", "--core", dest="core", action="store_true", default=False,
         help="if provided, the translation will be uploaded to CoreUI instead of the current project"
     )
+    translate_parser.add_argument(
+        "-p", "--project", dest="project", default=config.project_key,
+        help="project keyword name to translate for instead of the current project (e.g. 'mail')"
+    )
 
-    languages = get_languages_for_project()
-    for language in languages:
+    # Registers the seed flags of every project because the targeted project is only known once arguments are parsed.
+    for language in get_languages_for_all_projects():
         translate_parser.add_argument(
             f"--{language}",
             dest="seeds",

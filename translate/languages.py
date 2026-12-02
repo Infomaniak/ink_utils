@@ -34,13 +34,13 @@ PLURAL_QUANTITIES = {
 }
 
 
-def get_languages_for_project():
-    """Return the language list configured for the active project.
+def get_languages_for_project(project):
+    """Return the language list configured for the given project.
 
     Reads the optional `translate.languages` setting from `settings.yml`.
     Falls back to `DEFAULT_LANGUAGES` when not set.
     """
-    configured = config.get_project("translate", "languages", raise_error=False)
+    configured = config.manually_get_project(project, "translate", "languages", raise_error=False)
     if configured is None:
         return list(DEFAULT_LANGUAGES)
     if not isinstance(configured, list) or not all(isinstance(c, str) for c in configured):
@@ -48,6 +48,13 @@ def get_languages_for_project():
             "Invalid `translate.languages` in settings.yml: expected a list of language codes (strings)."
         )
     return list(configured)
+
+
+def get_languages_for_all_projects():
+    """Return every language used by at least one project, without duplicates and in first-seen order."""
+    return list(dict.fromkeys(
+        language for project in config.list_projects() for language in get_languages_for_project(project)
+    ))
 
 
 def allowed_quantities(language):
