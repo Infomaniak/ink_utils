@@ -38,13 +38,15 @@ def _merge_translations(seeds: Translations, generated: Translations) -> Transla
     return Translations(entries=merged)
 
 
-def print_summary(string_key: str, full: Translations, string_tags: List[str]) -> None:
+def print_summary(string_key: str, full: Translations, string_tags: List[str], key_exists: bool) -> None:
     print()
     for lang, entry in full.entries.items():
         print(f"{lang}: {format_locale_entry(entry)}")
     print()
     print(f"id: {string_key}")
     print(f"tags: {string_tags}")
+    if key_exists:
+        print("⚠️  This key already exists on Loco, its translations will be updated")
     print()
 
 
@@ -119,9 +121,7 @@ def run(args) -> None:
         print("Empty string ID is not authorized")
         raise SystemExit(1)
 
-    if is_key_already_present(string_key, loco_api_key):
-        print("Key already exists, aborting to avoid overriding assets")
-        raise SystemExit(1)
+    key_exists = is_key_already_present(string_key, loco_api_key)
 
     if len(string_tags) == 0:
         choices = ["android, ios", "android", "custom tags…"]
@@ -184,7 +184,7 @@ def run(args) -> None:
         )
         raise SystemExit(1)
 
-    print_summary(string_key, full, string_tags)
+    print_summary(string_key, full, string_tags, key_exists)
     if args.upload_mode == UploadMode.DRY_RUN:
         return
 
@@ -195,7 +195,7 @@ def run(args) -> None:
 
     upload_translations(string_key, full, string_tags, loco_api_key)
 
-    print(f"\nTranslations uploaded successfully")
+    print(f"\nTranslations {'updated' if key_exists else 'uploaded'} successfully")
 
 
 class UploadMode(Enum):
