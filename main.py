@@ -3,6 +3,7 @@
 
 import argparse
 import glob
+import os
 import pathlib
 import re
 import signal
@@ -72,14 +73,14 @@ def copy_last_video(args):
 
 
 def update_loco(args):
-    project_keys = args.projects if args.projects else [config.project_key]
+    project_keys = get_loco_project_keys(args)
     failed_projects = []
 
     for project in project_keys:
         if len(project_keys) > 1:
             print(f"\n* Processing project {project}")
 
-        project_root = config.manually_get_project(project, "global", "project_root")
+        project_root = get_loco_project_root(args, project)
         res_folder_path = "/src/main/res"
         module = get_module_or_default(args, "")
 
@@ -102,14 +103,14 @@ def update_loco(args):
 
 
 def update_loco_core(args):
-    project_keys = args.projects if args.projects else [config.project_key]
+    project_keys = get_loco_project_keys(args)
     failed_projects = []
 
     for project in project_keys:
         if len(project_keys) > 1:
             print(f"\nProcessing project {project}")
 
-        project_root = config.manually_get_project(project, "global", "project_root")
+        project_root = get_loco_project_root(args, project)
         res_folder_path = "/src/main/res"
         module = get_module_or_default(args, "/../Core/Common")
 
@@ -129,6 +130,20 @@ def update_loco_core(args):
         if len(project_keys) > 1:
             print(f"\nFailed projects: {', '.join(failed_projects)}")
         exit(1)
+
+
+def get_loco_project_keys(args):
+    project_keys = args.projects if args.projects else [config.project_key]
+    if args.project_root is not None and len(project_keys) > 1:
+        print("--project-root only applies to a single project")
+        exit(1)
+    return project_keys
+
+
+def get_loco_project_root(args, project):
+    if args.project_root is None:
+        return config.manually_get_project(project, "global", "project_root")
+    return args.project_root
 
 
 def get_module_or_default(args, default):
@@ -423,6 +438,12 @@ def add_project_arg(bump_core_parser):
                                   help="specify one or more project keyword names to handle (e.g. 'mail drive euria')")
 
 
+def existing_directory(path):
+    if not os.path.isdir(path):
+        raise argparse.ArgumentTypeError(f"{path} is not a directory")
+    return os.path.abspath(path)
+
+
 def define_commands(parser):
     subparsers = parser.add_subparsers(help='sub-command help')
 
@@ -482,6 +503,8 @@ def define_commands(parser):
         parser.add_argument("-t", "--tag", dest="tag", help="only pull strings from this tag")
         parser.add_argument("-m", "--module", dest="module",
                             help="manually specify the module path relatively to the root of the project 'Core/Auth'")
+        parser.add_argument("--project-root", dest="project_root", type=existing_directory,
+                            help="use this folder instead of the project_root setting, e.g. the app module of a git worktree")
         parser.add_argument("target_ids", nargs="*", help="limit string ids that get added")
 
     loco_parser = subparsers.add_parser("loco",

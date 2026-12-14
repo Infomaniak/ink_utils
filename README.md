@@ -58,6 +58,9 @@ To obtain your key, open the developer tools from the top-right menu in Loco.
 
 ![loco_developer_tools.png](doc/loco_developer_tools.png)
 
+`ink loco` imports into the configured `project_root`, wherever it's run from. Use `--project-root` to import elsewhere, e.g. into
+the app module of a git worktree: `ink loco -p mail --project-root ../my-worktree/app`.
+
 ### Setup for translations
 
 To translate strings using ink, make sure you have a write-access Loco token configured for your project. You also need to

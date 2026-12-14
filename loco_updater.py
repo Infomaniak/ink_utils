@@ -31,8 +31,6 @@ value_folders = ['values',
                  "values-pt",
                  "values-sv"]
 
-project_root = config.get_project("global", "project_root")
-
 ignored_ids = {
     "appName",  # All apps
     "notification_channel_id_draft_service",  # kMail
@@ -157,8 +155,6 @@ def register_android_xml_namespaces():
 
 
 def update_loco(target_ids, loco_update_strategy, extracted_dir_root, module_relative_path):
-    os.chdir(project_root)
-
     # Copy the strings.xml files from the archive to the project's values folder
     has_initialized_new_strings = True
     project_path = loco_update_strategy.copy_target_folder
@@ -187,7 +183,7 @@ def update_loco(target_ids, loco_update_strategy, extracted_dir_root, module_rel
             append_new_file_header(target_file_path)
 
     if has_initialized_new_strings:
-        add_string_validation_ci_workflow(module_relative_path)
+        add_string_validation_ci_workflow(loco_update_strategy.copy_target_folder, module_relative_path)
 
     print("String resources updated")
 
@@ -198,9 +194,8 @@ def create_empty_file(file):
     file.write_text("<resources/>")
 
 
-def add_string_validation_ci_workflow(module_relative_path):
-    module_path = Path(project_root) / ".." / module_relative_path
-    git_project_directory = find_closest_parent_git_directory(module_path)
+def add_string_validation_ci_workflow(module_res_folder, module_relative_path):
+    git_project_directory = find_closest_parent_git_directory(module_res_folder)
 
     if git_project_directory is None:
         print("Warning: Could not update string validation CI workflow. Do it manually")
