@@ -63,8 +63,7 @@ def upload_key(key: str, translations_per_language: Dict[str, str], tags: List[s
             "locale": lang,
         }
         if tags_param:
-            params["tag-new"] = tags_param
-            params["tag-existing"] = tags_param
+            params["tag-all"] = tags_param
 
         response = requests.post(
             _LOCO_IMPORT_URL,
@@ -141,8 +140,7 @@ def _upload_plural_key(base_key: str, tags: list[str], translations: Translation
             "index": "id",
         }
         if tags_param:
-            params["tag-new"] = tags_param
-            params["tag-existing"] = tags_param
+            params["tag-all"] = tags_param
 
         response = requests.post(
             "https://localise.biz/api/import/xml",
